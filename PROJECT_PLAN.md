@@ -1,6 +1,6 @@
 ---
 name: Fashion Lakehouse Project
-overview: "Build one end-to-end portfolio project on 100% free resources: a Myntra-style fashion e-commerce lakehouse. Kafka events (including late-arriving returns/RTOs and EORS brand skew) stream through Spark into Delta Lake bronze, silver and gold tables, with SCD2 dimensions, stream-static broadcast enrichment, Delta MERGE upserts, data quality checks and Airflow orchestration. The pipeline runs locally in Docker (sized for an 8 GB Mac), the batch layer is ported to Databricks Free Edition (Unity Catalog Volumes, Jobs, AI/BI Dashboard), and documented Spark tuning experiments supply real numbers for the resume."
+overview: "Build one end-to-end portfolio project on 100% free resources: a fashion retail e-commerce lakehouse. Kafka events (including late-arriving returns/RTOs and EORS brand skew) stream through Spark into Delta Lake bronze, silver and gold tables, with SCD2 dimensions, stream-static broadcast enrichment, Delta MERGE upserts, data quality checks and Airflow orchestration. The pipeline runs locally in Docker (sized for an 8 GB Mac), the batch layer is ported to Databricks Free Edition (Unity Catalog Volumes, Jobs, AI/BI Dashboard), and documented Spark tuning experiments supply real numbers for the resume."
 todos:
   - id: stack
     content: Docker Compose stack (apache/kafka-native KRaft, Spark+Delta, Airflow) sized for 8 GB; seed catalog + event generator with EORS brand skew and return/RTO lifecycle
@@ -32,10 +32,10 @@ isProject: false
 # Real-Time Fashion E-commerce Lakehouse (100% Free Stack)
 
 ## Why one project
-Every piece feeds the next: Kafka produces fashion clickstream, order, and late-arriving return events; Spark lands and enriches them in Delta; Airflow runs the batch layers; and you tune those same Spark jobs. In an interview it's one cohesive story: "I built a lakehouse for a Myntra-style store handling flash-sale traffic skew and post-delivery return/RTO accounting."
+Every piece feeds the next: Kafka produces fashion clickstream, order, and late-arriving return events; Spark lands and enriches them in Delta; Airflow runs the batch layers; and you tune those same Spark jobs. In an interview it's one cohesive story: "I built a lakehouse for a fashion retail store handling flash-sale traffic skew and post-delivery return/RTO accounting."
 
 ## Review notes (incorporated)
-Your additions are good and more Myntra-specific. Keep them, with these constraints so the project stays buildable on 8 GB and defensible in interviews:
+Domain constraints so the project stays buildable on 8 GB and defensible in interviews:
 
 1. **Bootstrap before enrichment.** Seed `dim_product` / `dim_customer` (and optionally `dim_date`) before Silver enrichment. Without a seed catalog, the broadcast join has nothing to join to on day 0.
 2. **Clarify streaming vs batch.** Bronze is continuous Structured Streaming. Silver → dims → facts → gold → DQ are **hourly batch** jobs orchestrated by Airflow (reading new bronze partitions). That keeps RAM predictable and matches the DAG. The Silver enrichment is still the same Spark pattern (broadcast join of a small static dim onto a large fact/event set); you can call it "stream-static style" in interviews without running Silver as a continuous stream.
@@ -65,7 +65,7 @@ flowchart LR
     Silver -->|"exported Parquet sample"| Databricks["Databricks Free Edition: UC Volume, Job, AI/BI Dashboard"]
 ```
 
-## Repo layout (this `Myntra-Project/` folder, pushed to GitHub)
+## Repo layout (this project folder, pushed to GitHub)
 - `docker-compose.yml`: `apache/kafka-native` (GraalVM native single-node KRaft, ~250 MB RAM), Spark + Delta (`pyspark` + `delta-spark`, local mode), Airflow (`LocalExecutor` + lightweight Postgres)
 - `generator/seed_catalog.py`: bootstrap ~5k–10k SKUs and customers into Delta dims before streaming starts
 - `generator/producer.py`: synthetic fashion events to 4 topics:

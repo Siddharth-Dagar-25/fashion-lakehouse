@@ -1,8 +1,8 @@
 # Real-Time Fashion E-commerce Lakehouse
 
-**GitHub:** https://github.com/Siddharth-Dagar-25/Myntra-Project
+**GitHub:** https://github.com/Siddharth-Dagar-25/fashion-lakehouse
 
-Myntra-style data platform portfolio project (100% free stack):
+Fashion retail data platform portfolio project (100% free stack):
 
 - **Kafka** (`apache/kafka-native`) — clickstream, orders, product/customer updates
 - **Spark Structured Streaming + Delta Lake** — bronze → silver → gold medallion
@@ -37,7 +37,7 @@ Faker producer → Kafka → Bronze (streaming)
 ## Quick start (after Docker Desktop is running)
 
 ```bash
-cd "Myntra-Project"
+cd fashion-lakehouse
 chmod +x scripts/*.sh
 ./scripts/bootstrap.sh
 

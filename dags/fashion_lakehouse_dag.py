@@ -26,13 +26,13 @@ DEFAULT_ARGS = {
 
 with DAG(
     dag_id="fashion_lakehouse_hourly",
-    description="Myntra-style lakehouse: silver -> SCD2 -> facts MERGE -> gold -> DQ -> optimize",
+    description="Fashion retail lakehouse: silver -> SCD2 -> facts MERGE -> gold -> DQ -> optimize",
     default_args=DEFAULT_ARGS,
     schedule_interval="@hourly",
     start_date=datetime(2024, 1, 1),
     catchup=False,
     max_active_runs=1,
-    tags=["lakehouse", "delta", "fashion", "myntra-style"],
+    tags=["lakehouse", "delta", "fashion", "retail"],
 ) as dag:
     # PYTHONPATH so `python -m jobs.*` resolves inside the container mount
     env_prefix = "cd /opt/lakehouse && export PYTHONPATH=/opt/lakehouse &&"
