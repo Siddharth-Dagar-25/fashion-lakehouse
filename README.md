@@ -1,5 +1,7 @@
 # Real-Time Fashion E-commerce Lakehouse
 
+**GitHub:** https://github.com/Siddharth-Dagar-25/Myntra-Project
+
 Myntra-style data platform portfolio project (100% free stack):
 
 - **Kafka** (`apache/kafka-native`) — clickstream, orders, product/customer updates
