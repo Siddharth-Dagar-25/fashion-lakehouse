@@ -1,0 +1,146 @@
+# Fashion lakehouse — sized for ~8 GB Mac (allocate ~5 GB to Docker Desktop)
+# Start order: kafka -> seed/produce on host -> spark jobs -> airflow (optional)
+
+services:
+  kafka:
+    image: apache/kafka-native:3.8.1
+    container_name: fashion-kafka
+    ports:
+      # Host clients (producer on Mac) -> EXTERNAL
+      - "9092:9092"
+    environment:
+      # Dual listeners: EXTERNAL for host, INTERNAL for Spark container
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "EXTERNAL://0.0.0.0:9092,INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093"
+      KAFKA_ADVERTISED_LISTENERS: "EXTERNAL://localhost:9092,INTERNAL://kafka:29092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "EXTERNAL:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+    mem_limit: 512m
+    restart: unless-stopped
+
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    container_name: fashion-spark
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      DELTA_ROOT: /opt/lakehouse/data/delta
+      CHECKPOINT_ROOT: /opt/lakehouse/data/checkpoints
+      SEED_ROOT: /opt/lakehouse/data/seed
+      SPARK_DRIVER_MEMORY: 2g
+      SPARK_MASTER: local[2]
+      SPARK_UI_ENABLED: "false"
+      SPARK_SHUFFLE_PARTITIONS: "8"
+      SPARK_PACKAGES: "io.delta:delta-spark_2.12:3.2.1,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3"
+    volumes:
+      - ./:/opt/lakehouse
+      - ./data:/opt/lakehouse/data
+    working_dir: /opt/lakehouse
+    mem_limit: 3g
+    profiles: ["spark"]
+    command: ["python3", "-m", "jobs.bronze_stream", "--bootstrap", "kafka:29092", "--duration", "120"]
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: fashion-airflow-db
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-pg:/var/lib/postgresql/data
+    mem_limit: 512m
+    profiles: ["airflow"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    image: apache/airflow:2.9.3-python3.12
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &airflow_env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+      _PIP_ADDITIONAL_REQUIREMENTS: ""
+      DELTA_ROOT: /opt/lakehouse/data/delta
+      KAFKA_BOOTSTRAP: kafka:9092
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./jobs:/opt/lakehouse/jobs
+      - ./config:/opt/lakehouse/config
+      - ./data:/opt/lakehouse/data
+      - ./scripts:/opt/lakehouse/scripts
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate &&
+        airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true
+    profiles: ["airflow"]
+
+  airflow-webserver:
+    image: apache/airflow:2.9.3-python3.12
+    container_name: fashion-airflow-web
+    depends_on:
+      - airflow-init
+    environment: *airflow_env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./jobs:/opt/lakehouse/jobs
+      - ./config:/opt/lakehouse/config
+      - ./data:/opt/lakehouse/data
+      - ./scripts:/opt/lakehouse/scripts
+    command: webserver
+    mem_limit: 1g
+    profiles: ["airflow"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  airflow-scheduler:
+    image: apache/airflow:2.9.3-python3.12
+    container_name: fashion-airflow-scheduler
+    depends_on:
+      - airflow-webserver
+    environment: *airflow_env
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./jobs:/opt/lakehouse/jobs
+      - ./config:/opt/lakehouse/config
+      - ./data:/opt/lakehouse/data
+      - ./scripts:/opt/lakehouse/scripts
+    command: scheduler
+    mem_limit: 1g
+    profiles: ["airflow"]
+
+volumes:
+  airflow-pg:

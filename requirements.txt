@@ -1,0 +1,10 @@
+# Local generator / tests (no Spark required)
+# Maintained fork — kafka-python 2.0.2 breaks on Python 3.12 (six.moves)
+kafka-python-ng==2.2.3
+faker==33.1.0
+pytest==8.3.4
+ruff==0.8.4
+
+# Optional host-side Spark (needs Java 17+). Prefer Docker for Spark jobs.
+# pyspark==3.5.3
+# delta-spark==3.2.1

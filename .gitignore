@@ -1,0 +1,46 @@
+# Data & checkpoints (local lakehouse)
+data/
+*.delta/
+checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Secrets / local env
+.env
+*.pem
+credentials.json
+
+# Airflow
+logs/
+airflow.db
+airflow.cfg
+
+# Tuning artifacts (keep RESULTS.md)
+tuning/plans/
+tuning/tmp/
+
+# Docker volumes
+postgres-data/
