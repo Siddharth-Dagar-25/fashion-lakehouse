@@ -17,6 +17,8 @@ End-to-end **fashion retail** data platform: live event streams into a **medalli
 - Automated **data quality** gates before gold publish  
 - **Airflow** DAG (optional compose profile) + **Databricks** (Unity Catalog / Jobs / AI/BI) notes  
 
+Measured Spark tuning (1.5M orders / 2M clicks, 65% EORS skew): see [`tuning/RESULTS.md`](tuning/RESULTS.md) — broadcast **3.8×**, AQE skew **3.5×**, shuffle/AQE **17×**, pruned MERGE **3.9×**, ZORDER **1.4×**.
+
 Full design notes: [`PROJECT_PLAN.md`](PROJECT_PLAN.md)
 
 ---

@@ -38,9 +38,9 @@ logs/
 airflow.db
 airflow.cfg
 
-# Tuning artifacts (keep RESULTS.md)
-tuning/plans/
+# Tuning artifacts (keep RESULTS.md + last_run.json; ignore bulky tmp)
 tuning/tmp/
+*.delta/
 
 # Docker volumes
 postgres-data/

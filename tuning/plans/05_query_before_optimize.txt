@@ -1,0 +1,8 @@
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- TakeOrderedAndProject(limit=20, orderBy=[count#6877L DESC NULLS LAST], output=[style_id#6869,count#6877L])
+   +- HashAggregate(keys=[style_id#6869], functions=[count(1)])
+      +- Exchange hashpartitioning(style_id#6869, 64), ENSURE_REQUIREMENTS, [plan_id=3262]
+         +- HashAggregate(keys=[style_id#6869], functions=[partial_count(1)])
+            +- FileScan parquet [style_id#6869] Batched: true, DataFilters: [], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/opt/lakehouse/tuning/tmp/fact_clicks_small_files], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<style_id:string>
+

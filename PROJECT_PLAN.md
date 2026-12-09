@@ -4,28 +4,28 @@ overview: "Build one end-to-end portfolio project on 100% free resources: a fash
 todos:
   - id: stack
     content: Docker Compose stack (apache/kafka-native KRaft, Spark+Delta, Airflow) sized for 8 GB; seed catalog + event generator with EORS brand skew and return/RTO lifecycle
-    status: pending
+    status: completed
   - id: bronze
     content: Structured Streaming Kafka -> Delta bronze with checkpoints
-    status: pending
+    status: completed
   - id: silver-gold
     content: Batch silver (quarantine + stream/static-style broadcast join), SCD2 dims via MERGE, star-schema facts with return/RTO MERGE, gold GMV vs Net Revenue aggregates, pytest tests
-    status: pending
+    status: completed
   - id: dq-airflow
     content: Data quality checks table (including GMV >= Net Revenue invariants) and Airflow hourly DAG with retries, backfills, alerts
-    status: pending
+    status: completed
   - id: tuning
     content: Run 5 tuning experiments on skewed EORS dataset, record timings and explain plans in RESULTS.md
-    status: pending
+    status: completed
   - id: databricks
     content: Port SCD2 + return MERGE + gold to Databricks Free Edition notebooks, Job, and AI/BI dashboard
-    status: pending
+    status: completed
   - id: docs-ci
     content: README with diagram and results, demo GIF, GitHub Actions CI, push to GitHub
-    status: pending
+    status: completed
   - id: resume
     content: Uncomment and fill project block in Resume/main.tex with real numbers; add Spark/Kafka/Databricks/Delta to Skills
-    status: pending
+    status: completed
 isProject: false
 ---
 

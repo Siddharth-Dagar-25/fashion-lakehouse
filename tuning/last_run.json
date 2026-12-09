@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "n_orders": 1500000,
+    "n_clicks": 2000000,
+    "n_products": 8000,
+    "skew": 0.65,
+    "spark_master": "local[2]",
+    "driver_memory": "2g",
+    "host_note": "local Spark session (Docker or host)"
+  },
+  "rows": [
+    {
+      "name": "Broadcast vs sort-merge join",
+      "baseline": "93.66s",
+      "optimized": "24.9s",
+      "speedup": "3.76x",
+      "notes": "n_orders=1,500,000; dim broadcast; plans in tuning/plans/"
+    },
+    {
+      "name": "EORS skew: salting vs AQE skew join",
+      "baseline": "159.6s (salt)",
+      "optimized": "45.4s (AQE)",
+      "speedup": "3.52x",
+      "notes": "~65% traffic on hero brands Roadster, HRX, H&M"
+    },
+    {
+      "name": "Shuffle partitions 200 vs tuned + AQE coalesce",
+      "baseline": "115.28s (200)",
+      "optimized": "6.87s (64+AQE)",
+      "speedup": "16.78x",
+      "notes": "local[2] / 2g driver; AQE coalescePartitions on"
+    },
+    {
+      "name": "Return MERGE full scan vs partition prune",
+      "baseline": "649.38s",
+      "optimized": "168.88s",
+      "speedup": "3.85x",
+      "notes": "MERGE_PRUNE_DAYS=60; late refunds ~5% of orders"
+    },
+    {
+      "name": "Small files vs OPTIMIZE ZORDER(style_id) + VACUUM",
+      "baseline": "9.91s",
+      "optimized": "6.9s",
+      "speedup": "1.44x",
+      "notes": "64 small files \u2192 ZORDER(style_id); top-style style aggregate"
+    }
+  ]
+}

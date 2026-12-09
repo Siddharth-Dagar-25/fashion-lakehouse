@@ -1,0 +1,24 @@
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[brand#7], functions=[sum(gmv#43)])
+   +- Exchange hashpartitioning(brand#7, 64), ENSURE_REQUIREMENTS, [plan_id=755]
+      +- HashAggregate(keys=[brand#7], functions=[partial_sum(gmv#43)])
+         +- Project [gmv#43, brand#7]
+            +- SortMergeJoin [product_id#39], [product_id#4], Inner
+               :- Sort [product_id#39 ASC NULLS FIRST], false, 0
+               :  +- Exchange hashpartitioning(product_id#39, 64), ENSURE_REQUIREMENTS, [plan_id=747]
+               :     +- Filter isnotnull(product_id#39)
+               :        +- InMemoryTableScan [product_id#39, gmv#43], [isnotnull(product_id#39)]
+               :              +- InMemoryRelation [order_id#36, product_id#39, gmv#43, net_revenue#48, order_date#54, order_status#61], StorageLevel(disk, memory, deserialized, 1 replicas)
+               :                    +- *(1) Project [order_id#36, product_id#39, gmv#43, net_revenue#48, order_date#54, CASE WHEN (rand(9) < 0.7) THEN DELIVERED ELSE REFUNDED END AS order_status#61]
+               :                       +- *(1) Project [order_id#36, product_id#39, gmv#43, (gmv#43 * 0.85) AS net_revenue#48, date_sub(2026-12-08, cast((rand(5) * 60.0) as int)) AS order_date#54]
+               :                          +- *(1) Project [order_id#36, product_id#39, ((rand(3) * 40.0) + 10.0) AS gmv#43]
+               :                             +- *(1) Project [concat(O, cast(id#34L as string)) AS order_id#36, cast(CASE WHEN (rand(42) < 0.65) THEN (cast((rand(7) * 240.0) as int) % 240) ELSE (cast((rand(11) * 8000.0) as int) % 8000) END as string) AS product_id#39]
+               :                                +- *(1) Range (0, 1500000, step=1, splits=2)
+               +- Sort [product_id#4 ASC NULLS FIRST], false, 0
+                  +- Exchange hashpartitioning(product_id#4, 64), ENSURE_REQUIREMENTS, [plan_id=748]
+                     +- InMemoryTableScan [product_id#4, brand#7]
+                           +- InMemoryRelation [product_id#4, brand#7, style_id#11], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                 +- *(1) Project [cast(id#0L as string) AS product_id#4, CASE WHEN (cast(id#0L as double) < 80.0) THEN Roadster WHEN (cast(id#0L as double) < 160.0) THEN HRX WHEN (cast(id#0L as double) < 240.0) THEN H&M ELSE Other END AS brand#7, concat(STY, cast((id#0L % 500) as string)) AS style_id#11]
+                                    +- *(1) Range (0, 8000, step=1, splits=2)
+
