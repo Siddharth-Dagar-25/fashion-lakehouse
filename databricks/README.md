@@ -49,13 +49,14 @@ Create a **Databricks Job** with tasks in order: `01` → `02` → `03` on a ser
 
 ### 5. AI/BI dashboard
 
-In AI/BI (or SQL warehouse), chart:
+Live published dashboard (workspace login required on Free Edition):
 
-- Daily **GMV vs Net Revenue** by brand (`gold_daily_brand_revenue`)
+**[Fashion Lakehouse — GMV vs Net](https://dbc-8b2fa1c9-b027.cloud.databricks.com/dashboardsv3/01f1f369162f1dee91682cbdccb86b1c/published?o=7474650657813311)**
+
+Backed by `workspace.fashion.gold_daily_brand_revenue` (dataset SQL + Genie bar chart of GMV / net revenue by brand). Optional follow-ons:
+
 - Top styles by net revenue (`gold_top_styles`)
 - Funnel views → add_to_cart → orders (`gold_conversion_funnel`)
-
-Save a share link for interviews.
 
 ## What stays local
 

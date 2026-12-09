@@ -2,7 +2,8 @@
 
 End-to-end **fashion retail** data platform: live event streams into a **medallion Delta Lakehouse**, with **SCD Type 2** dimensions, late **returns / RTO / refunds**, **GMV vs Net Revenue** gold metrics, **Airflow** orchestration, and a **Databricks** port path.
 
-**Repo:** https://github.com/Siddharth-Dagar-25/fashion-lakehouse
+**Repo:** https://github.com/Siddharth-Dagar-25/fashion-lakehouse  
+**AI/BI dashboard:** [Fashion Lakehouse — GMV vs Net](https://dbc-8b2fa1c9-b027.cloud.databricks.com/dashboardsv3/01f1f369162f1dee91682cbdccb86b1c/published?o=7474650657813311) (Databricks Free Edition login)
 
 ---
 
